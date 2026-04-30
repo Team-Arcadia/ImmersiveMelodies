@@ -20,17 +20,26 @@ public interface Items {
     Map<ResourceLocation, Item> items = new ConcurrentHashMap<>();
     List<ResourceLocation> customInventoryModels = new LinkedList<>();
 
-    Item BAGPIPE = register(Common.MOD_ID, "bagpipe", 300, new Vector3f(0.5f, 0.6f, 0.05f));
-    Item DIDGERIDOO = register(Common.MOD_ID, "didgeridoo", 400, new Vector3f(0.0f, -0.45f, 1.0f));
-    Item FLUTE = register(Common.MOD_ID, "flute", 100, new Vector3f(0.0f, 0.15f, 0.9f));
-    Item LUTE = register(Common.MOD_ID, "lute", 300, new Vector3f(0.0f, 0.0f, 0.5f));
-    Item PIANO = register(Common.MOD_ID, "piano", 500, new Vector3f(0.0f, 0.25f, 0.5f));
-    Item TRIANGLE = register(Common.MOD_ID, "triangle", 300, new Vector3f(0.0f, 0.0f, 0.6f));
-    Item TRUMPET = register(Common.MOD_ID, "trumpet", 100, new Vector3f(0.0f, 0.25f, 1.4f));
-    Item TINY_DRUM = register(Common.MOD_ID, "tiny_drum", 500, new Vector3f(0.0f, 0.25f, 0.5f));
-    Item VIELLE = register(Common.MOD_ID, "vielle", 200, new Vector3f(-0.25f, 0.4f, 0.35f));
-    Item ENDER_BASS = register(Common.MOD_ID, "ender_bass", 100, new Vector3f(0.0f, 0.0f, 0.65f));
-    Item HANDPAN = register(Common.MOD_ID, "handpan", 300, new Vector3f(0.0f, 0.25f, 0.5f));
+    /**
+     * Items must be constructed inside RegisterEvent for BuiltInRegistries.ITEM,
+     * NOT in a static initializer. The latter is triggered by the ModelLoader
+     * mixin via Items.customInventoryModels access — far too late, after the
+     * ITEM registry has been frozen, causing a launch crash on 1.21.1 NeoForge.
+     */
+    static void init() {
+        if (!items.isEmpty()) return; // idempotent
+        register(Common.MOD_ID, "bagpipe", 300, new Vector3f(0.5f, 0.6f, 0.05f));
+        register(Common.MOD_ID, "didgeridoo", 400, new Vector3f(0.0f, -0.45f, 1.0f));
+        register(Common.MOD_ID, "flute", 100, new Vector3f(0.0f, 0.15f, 0.9f));
+        register(Common.MOD_ID, "lute", 300, new Vector3f(0.0f, 0.0f, 0.5f));
+        register(Common.MOD_ID, "piano", 500, new Vector3f(0.0f, 0.25f, 0.5f));
+        register(Common.MOD_ID, "triangle", 300, new Vector3f(0.0f, 0.0f, 0.6f));
+        register(Common.MOD_ID, "trumpet", 100, new Vector3f(0.0f, 0.25f, 1.4f));
+        register(Common.MOD_ID, "tiny_drum", 500, new Vector3f(0.0f, 0.25f, 0.5f));
+        register(Common.MOD_ID, "vielle", 200, new Vector3f(-0.25f, 0.4f, 0.35f));
+        register(Common.MOD_ID, "ender_bass", 100, new Vector3f(0.0f, 0.0f, 0.65f));
+        register(Common.MOD_ID, "handpan", 300, new Vector3f(0.0f, 0.25f, 0.5f));
+    }
 
     /**
      * Open method to create custom items, for addons
@@ -76,6 +85,11 @@ public interface Items {
 
     static Item.Properties baseProps() {
         return new Item.Properties().stacksTo(1);
+    }
+
+    /** Lookup helper for callers that previously referenced Items.LUTE etc. */
+    static Item byName(@NotNull String name) {
+        return items.get(ResourceLocation.fromNamespaceAndPath(Common.MOD_ID, name));
     }
 
     static Collection<ItemStack> getSortedItems() {

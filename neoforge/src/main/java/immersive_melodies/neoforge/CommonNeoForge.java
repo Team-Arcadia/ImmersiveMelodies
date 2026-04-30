@@ -44,6 +44,10 @@ public final class CommonNeoForge {
         if (event.getRegistryKey().equals(BuiltInRegistries.DATA_COMPONENT_TYPE.key())) {
             InstrumentItem.registerComponents();
         }
+        if (event.getRegistryKey().equals(BuiltInRegistries.ITEM.key())) {
+            // Construct items now (registry is open). Items.init() is idempotent.
+            Items.init();
+        }
         registerHelper(event, BuiltInRegistries.ITEM, Items::registerItems);
         registerHelper(event, BuiltInRegistries.SOUND_EVENT, Sounds::registerSounds);
     }
