@@ -4,6 +4,7 @@ import immersive_melodies.Common;
 import immersive_melodies.ItemGroups;
 import immersive_melodies.Items;
 import immersive_melodies.Sounds;
+import immersive_melodies.item.InstrumentItem;
 import immersive_melodies.network.ImmersivePayload;
 import immersive_melodies.network.Network;
 import net.minecraft.core.Registry;
@@ -39,6 +40,10 @@ public final class CommonNeoForge {
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
+        // Data components must register BEFORE items, since items reference them.
+        if (event.getRegistryKey().equals(BuiltInRegistries.DATA_COMPONENT_TYPE.key())) {
+            InstrumentItem.registerComponents();
+        }
         registerHelper(event, BuiltInRegistries.ITEM, Items::registerItems);
         registerHelper(event, BuiltInRegistries.SOUND_EVENT, Sounds::registerSounds);
     }

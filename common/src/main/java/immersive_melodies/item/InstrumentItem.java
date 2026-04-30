@@ -40,17 +40,29 @@ import java.util.List;
 import java.util.Set;
 
 public class InstrumentItem extends Item {
-    public static final DataComponentType<Boolean> PLAYING = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "playing",
-            DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static DataComponentType<Boolean> PLAYING;
+    public static DataComponentType<ResourceLocation> MELODY;
+    public static DataComponentType<Long> START_TIME;
+    public static DataComponentType<List<Integer>> TRACKS;
 
-    public static final DataComponentType<ResourceLocation> MELODY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "melody",
-            DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
+    /**
+     * Registers the data component types. Must be called during RegisterEvent for
+     * Registries.DATA_COMPONENT_TYPE — registering in a static initializer was
+     * triggered too late (post-freeze) by the model bake mixin.
+     */
+    public static void registerComponents() {
+        PLAYING = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "immersive_melodies:playing",
+                DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
-    public static final DataComponentType<Long> START_TIME = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "start_time",
-            DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
+        MELODY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "immersive_melodies:melody",
+                DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
 
-    public static final DataComponentType<List<Integer>> TRACKS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "enabled_tracks",
-            DataComponentType.<List<Integer>>builder().persistent(Codec.list(Codec.INT)).networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())).build());
+        START_TIME = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "immersive_melodies:start_time",
+                DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
+
+        TRACKS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "immersive_melodies:enabled_tracks",
+                DataComponentType.<List<Integer>>builder().persistent(Codec.list(Codec.INT)).networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())).build());
+    }
 
     private final Sounds.Instrument sound;
     private final long sustain;
